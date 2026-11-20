@@ -24,12 +24,13 @@ import kr.ac.dongguk.diet.domain.model.MacroRatio
 import kr.ac.dongguk.diet.domain.model.Nutrition
 import kr.ac.dongguk.diet.domain.model.macroRatio
 import kr.ac.dongguk.diet.domain.model.rounded
+import kr.ac.dongguk.diet.ui.theme.chartColors
 
-/** 탄수화물·단백질·지방 표시 색. 차트·범례가 같은 색을 쓰도록 한 곳에 둔다. */
+/** 탄수화물·단백질·지방 표시 색. 차트·범례가 같은 색을 쓰도록 테마의 그래프 색을 한 곳에서 읽는다. */
 object MacroColors {
-    val carbs: Color @Composable get() = MaterialTheme.colorScheme.primary
-    val protein: Color @Composable get() = MaterialTheme.colorScheme.tertiary
-    val fat: Color @Composable get() = MaterialTheme.colorScheme.secondary
+    val carbs: Color @Composable get() = chartColors.carbs
+    val protein: Color @Composable get() = chartColors.protein
+    val fat: Color @Composable get() = chartColors.fat
 }
 
 /**
