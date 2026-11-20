@@ -33,6 +33,7 @@ import kr.ac.dongguk.diet.domain.model.rounded
 import kr.ac.dongguk.diet.ui.AppViewModelProvider
 import kr.ac.dongguk.diet.ui.components.EmptyState
 import kr.ac.dongguk.diet.ui.components.MealPhoto
+import kr.ac.dongguk.diet.ui.components.MealTypeBadge
 import kr.ac.dongguk.diet.ui.components.formatKcal
 import kr.ac.dongguk.diet.ui.components.toDisplay
 
@@ -65,7 +66,7 @@ fun MealListContent(
         when {
             state.isLoading -> Box(body, contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             state.isEmpty -> EmptyState(
-                message = "아직 기록한 식사가 없어요.\n'기록' 탭에서 추가하거나 샘플 데이터를 불러오세요.",
+                message = "아직 기록한 식사가 없어요.\n'기록' 탭에서 추가하거나\n샘플 데이터를 불러와 보세요.",
                 modifier = body,
                 actionLabel = "샘플 데이터 불러오기",
                 actionEnabled = !state.isLoadingSample,
@@ -98,7 +99,8 @@ private fun DayHeader(summary: DailySummary) {
             Text(summary.date.toDisplay(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Text(
                 "${summary.mealCount}끼 · ${formatKcal(summary.nutrition.rounded().kcal)}",
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -116,14 +118,17 @@ private fun MealRowItem(row: MealRow, onClick: () -> Unit) {
                 modifier = Modifier.size(56.dp),
             )
         },
-        headlineContent = { Text("${meal.type.label} · ${meal.dateTime.toLocalTime().toDisplay()}") },
-        supportingContent = {
+        overlineContent = { MealTypeBadge(meal.type) },
+        headlineContent = {
             Text(
                 meal.items.joinToString(", ") { it.food.name },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        trailingContent = { Text(formatKcal(row.nutrition.rounded().kcal)) },
+        supportingContent = { Text(meal.dateTime.toLocalTime().toDisplay()) },
+        trailingContent = {
+            Text(formatKcal(row.nutrition.rounded().kcal), style = MaterialTheme.typography.titleSmall)
+        },
     )
 }
