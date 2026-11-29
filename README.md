@@ -30,7 +30,12 @@
 - **최근 1달(30일) 칼로리 총량**과 하루 평균
 - 최근 1달 섭취 영양소를 **끼니 종류(조식·중식·석식·간식/음료)별**로 분석. 끼니별 열량 비율과 탄단지 비율 포함
 - 최근 1주 보기 전환 (한 주 영양 균형)
+- **날짜별 열량 막대그래프**: 기간 안 날마다의 열량과 하루 평균선. 막대를 누르면 그날 날짜·열량 표시
 - **영양 데이터 출처** 표시
+
+### 화면 공통
+- 계산값이 식약처 100g(ml) 기준값을 환산한 추정치임을 안내
+- 다크 모드 지원 (시스템 설정을 따름). 탄수화물·단백질·지방 그래프 색은 색약에서도 구분되는지 검증한 색을 쓰고, 항상 이름·g·%를 글자로 함께 표시
 
 ### 시연용 샘플 데이터
 - 기록이 비어 있을 때 '샘플 데이터 불러오기'로 최근 30일치 학생식당 식사(약 86끼)를 넣을 수 있음
@@ -128,14 +133,21 @@
 | 화면 로직 | MealInputViewModelTest (7), MealListViewModelTest (4), MealDetailViewModelTest (3), AnalysisViewModelTest (4) | 미리보기, 저장·수정, 날짜별 목록, 상세 합계, 1달/1주 분석, 출처 |
 | 샘플 데이터 | SampleMealGeneratorTest (7), SampleDataSeederTest (2) | 재현성, 기간, 끼니 분류, 하루 평균 열량 |
 
-### 계측 테스트
+### 계측 테스트 (에뮬레이터)
 | 테스트 | 확인 내용 |
 |---|---|
 | MealDaoTest (5) | 실제 SQLite에서 저장, 최신순 정렬, 수정, 끼니 삭제 시 음식 함께 삭제, 일괄 저장 |
 | InternalPhotoStorageTest (3) | 실제 기기에서 사진을 앱 내부로 복사(원본 삭제 후에도 유지), 삭제, 없는 파일 처리 |
-| NavigationTest (1) | 하단 탭 이동 _(Compose UI 테스트, B가 추가 예정)_ |
 
-<!-- TODO(B): Compose UI 테스트 추가 후 표 갱신 -->
+### Compose UI 테스트 (8개)
+화면 함수를 상태만 받아 그리는 부분(`XxxContent`)과 ViewModel 연결 부분(`XxxScreen`)으로 나눠, 테스트가 가짜 상태를 바로 넣어 확인합니다. 그래서 기기에 저장된 기록과 관계없이 늘 같은 결과가 나옵니다.
+
+| 테스트 | 확인 내용 |
+|---|---|
+| NavigationTest (1) | 하단 탭으로 분석 화면 이동 (실제 앱 전체 화면) |
+| MealListScreenTest (2) | 기록이 없으면 '샘플 데이터 불러오기' 버튼이 보이고 누르면 불러오기 호출 / 날짜 머리글에 끼니 수·열량(1끼 · 465 kcal), 줄에 끼니·음식·시각이 보이고 누르면 그 끼니 상세로 이동 |
+| MealInputScreenTest (2) | 쌀밥 210g(315kcal) + 된장국 300g(150kcal)을 담으면 **미리보기 465 kcal**·저장 가능 / 섭취량이 숫자가 아니면 경고와 저장 불가 |
+| AnalysisScreenTest (3) | **영양 데이터 출처** 표시 / 1달·1주 기간 전환 / 3일 중 하루 465kcal → 총량 465kcal, **하루 평균 155kcal**(기록 없는 날 포함), 그래프 막대를 누르면 그날 열량 표시 |
 
 ---
 
@@ -154,6 +166,7 @@ app/src/main/java/kr/ac/dongguk/diet/
 │   └── calc/        영양 계산, 끼니 추천, 날짜별·기간 분석
 ├── ui/              Compose 화면과 화면별 ViewModel
 │   ├── input/  list/  detail/  analysis/  navigation/  theme/
+│   ├── components/  화면들이 같이 쓰는 사진·영양 요약·끼니 배지·빈 화면
 │   └── AppViewModelProvider.kt
 ├── AppContainer.kt  수동 의존성 주입
 └── MainActivity.kt
@@ -161,6 +174,8 @@ app/src/main/assets/foods.json   음식 100종 (build_foods.py 로 생성)
 tools/food-data/                 데이터 선정 목록·생성 스크립트·원본 증빙
 tools/ai-log/                    프롬프트 자동 기록 hook
 docs/prompt/                     팀원별 AI 사용 로그
+docs/decisions.md                결정 기록 (선택지·판단 기준·근거)
+docs/design.md                   디자인 기준 (참고 사례 → 적용/제외)
 ```
 
 **기술 스택**: Kotlin 2.4 · Jetpack Compose (Material 3) · Navigation Compose · Room · kotlinx-serialization · Coil · JUnit4 · kotlinx-coroutines-test · Compose UI Test
@@ -185,10 +200,11 @@ docs/prompt/                     팀원별 AI 사용 로그
 | 팀원 | 로그 | 사용 도구 |
 |---|---|---|
 | 신성재 | [docs/prompt/신성재.md](docs/prompt/신성재.md) | Claude Code |
-| 조정민 | [docs/prompt/조정민.md](docs/prompt/조정민.md) | _(작성 예정)_ |
+| 조정민 | [docs/prompt/조정민.md](docs/prompt/조정민.md) | Claude (claude.ai 대화) |
 
 - **기록 형식**: 각 항목에 번호, 시각, 단계, 설명(결과·수정한 점), 프롬프트 원문이 있습니다.
-- **기록 방법**: Claude Code의 `UserPromptSubmit` hook이 입력한 프롬프트를 자동으로 추가하고, 작업이 끝날 때마다 단계·설명을 채웠습니다. 실패하거나 다시 지시한 프롬프트도 그대로 두었습니다. 설정 방법은 [tools/ai-log/README.md](tools/ai-log/README.md)에 있습니다.
+- **기록 방법 (신성재)**: Claude Code의 `UserPromptSubmit` hook이 입력한 프롬프트를 자동으로 추가하고, 작업이 끝날 때마다 단계·설명을 채웠습니다. 실패하거나 다시 지시한 프롬프트도 그대로 두었습니다. 설정 방법은 [tools/ai-log/README.md](tools/ai-log/README.md)에 있습니다.
+- **기록 방법 (조정민)**: 대화형 AI를 써서 자동 기록 hook이 없으므로, 입력한 프롬프트를 원문 그대로 옮기고 첨부한 파일·캡처는 `(첨부: …)`로 표시했습니다. 각 항목 설명에 그 프롬프트로 무엇이 나왔고 무엇을 확인·수정했는지 적고, 판단이 들어간 결정은 [docs/decisions.md](docs/decisions.md)에 선택지와 근거로 남겨 로그와 번호(D1~)로 연결했습니다.
 
 ### 신성재 구현 흐름 요약
 | 단계 | 프롬프트 | 내용 |
@@ -204,4 +220,14 @@ docs/prompt/                     팀원별 AI 사용 로그
 | 샘플 데이터 | #21 | 시연용 최근 30일 식사 |
 | README | #23 | 이 문서 |
 
-<!-- TODO(B): 조정민 구현 흐름 요약 추가 -->
+### 조정민 구현 흐름 요약
+| 단계 | 프롬프트 | 내용 | 결정 기록 |
+|---|---|---|---|
+| 기획 | #1~#7 | 과제 요구사항·채점 기준 분석, 팀 레포 검토, B 파트 범위 파악, 강의안으로 AI 로그 기준 확인 | D1~D6 |
+| 진행 규칙 | #8~#9 | 판단 기준 6가지와 "함께 정하는 결정" 범위, 사진 입력(갤러리)·저장(내부 복사) 방식 | D3~D6 |
+| 개발 환경 | #10~#12 | 빌드·테스트 검증 환경 구성, 로컬 적용 순서 | D8 |
+| 화면 뼈대 | #11 | 타입 세이프 내비게이션, 화면 4개 ViewModel 연결, 상세 화면, 공용 컴포넌트, UI 테스트 6개 | D2, D7 |
+| 검증 | #13~#14 | 커밋별 단독 빌드 점검(깨지는 커밋 발견·수정), 실행 확인, 분석 수치 손계산, A 파트 검토 | D9~D12 |
+| 협업 | #15~#16 | PR #4 생성·확인, 머지 방식 | D13 |
+| 디자인 | #17~#18 | 식단 앱 사례 조사, 색 체계·그래프 색 검증(색약 구분), 분석 화면 그래프, 화면 캡처로 확인 | D14~D16 |
+| 통합 | #19 | 팀원 PR #5 반영(실기기에서 실패한 화면 쪽 보정을 되돌리고 원인 수정 채택), 리뷰 반영, README | D17~D18 |
