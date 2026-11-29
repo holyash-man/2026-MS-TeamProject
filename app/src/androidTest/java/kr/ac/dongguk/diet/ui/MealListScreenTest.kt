@@ -37,7 +37,7 @@ class MealListScreenTest {
         assertTrue(loadCalled)
     }
 
-    /** 날짜 머리글에 끼니 수·열량이, 줄에 끼니 종류·시각이 보이고, 누르면 그 끼니 id 로 이동한다. */
+    /** 날짜 머리글에 끼니 수·열량이, 줄에 끼니 배지·음식 이름·시각이 보이고, 누르면 그 끼니 id 로 이동한다. */
     @Test
     fun daySection_showsSummary_andOpensDetail() {
         var clickedId: Long? = null
@@ -56,7 +56,9 @@ class MealListScreenTest {
 
         composeRule.onNodeWithText("11월 16일 (월)").assertIsDisplayed()
         composeRule.onNodeWithText("1끼 · 465 kcal").assertIsDisplayed()
-        composeRule.onNodeWithText("중식 · 12:30").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("중식").assertIsDisplayed()
+        composeRule.onNodeWithText("쌀밥, 된장국").assertIsDisplayed()
+        composeRule.onNodeWithText("12:30").assertIsDisplayed().performClick()
         assertTrue(clickedId == TestFoods.lunch.id)
     }
 }

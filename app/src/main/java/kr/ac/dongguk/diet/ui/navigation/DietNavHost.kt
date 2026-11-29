@@ -29,18 +29,16 @@ import kr.ac.dongguk.diet.ui.analysis.AnalysisScreen
 import kr.ac.dongguk.diet.ui.detail.MealDetailScreen
 import kr.ac.dongguk.diet.ui.input.MealInputScreen
 import kr.ac.dongguk.diet.ui.list.MealListScreen
-import kotlin.reflect.KClass
 
 /** 하단 탭 3개: 기록 / 식사 목록 / 분석. */
 enum class TopLevelRoute(
     val route: Any,
-    val routeClass: KClass<*>,
     val label: String,
     val icon: ImageVector,
 ) {
-    INPUT(InputRoute(), InputRoute::class, "기록", Icons.Filled.AddCircle),
-    LIST(ListRoute, ListRoute::class, "식사 목록", Icons.AutoMirrored.Filled.List),
-    ANALYSIS(AnalysisRoute, AnalysisRoute::class, "분석", Icons.Filled.BarChart),
+    INPUT(InputRoute(), "기록", Icons.Filled.AddCircle),
+    LIST(ListRoute, "식사 목록", Icons.AutoMirrored.Filled.List),
+    ANALYSIS(AnalysisRoute, "분석", Icons.Filled.BarChart),
 }
 
 /**
@@ -58,7 +56,7 @@ fun DietNavHost(navController: NavHostController = rememberNavController()) {
     val isEditing = destination?.hasRoute(InputRoute::class) == true &&
         backStackEntry?.toRoute<InputRoute>()?.mealId != 0L
     val showBottomBar = destination != null && !isEditing &&
-        TopLevelRoute.entries.any { destination.hasRoute(it.routeClass) }
+        TopLevelRoute.entries.any { destination.hasRoute(it.route::class) }
 
     Scaffold(
         bottomBar = {
@@ -111,7 +109,7 @@ fun DietNavHost(navController: NavHostController = rememberNavController()) {
 }
 
 private fun NavDestination?.isOn(tab: TopLevelRoute): Boolean =
-    this?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true
+    this?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
 
 private fun NavHostController.navigateToTab(tab: TopLevelRoute) {
     navigate(tab.route) {

@@ -3,6 +3,7 @@ package kr.ac.dongguk.diet.ui.detail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,6 +41,7 @@ import kr.ac.dongguk.diet.domain.model.rounded
 import kr.ac.dongguk.diet.ui.AppViewModelProvider
 import kr.ac.dongguk.diet.ui.components.EmptyState
 import kr.ac.dongguk.diet.ui.components.MealPhoto
+import kr.ac.dongguk.diet.ui.components.MealTypeBadge
 import kr.ac.dongguk.diet.ui.components.NutritionSummaryCard
 import kr.ac.dongguk.diet.ui.components.formatAmount
 import kr.ac.dongguk.diet.ui.components.formatGram
@@ -130,13 +132,15 @@ private fun MealDetailBody(state: MealDetailUiState, meal: Meal, modifier: Modif
             )
         }
         item {
-            Text(meal.dateTime.toLocalDate().toFullDisplay(), style = MaterialTheme.typography.titleMedium)
-            Text(
-                "${meal.type.label} · ${meal.dateTime.toLocalTime().toDisplay()}",
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MealTypeBadge(meal.type)
+                Text(
+                    "${meal.dateTime.toLocalDate().toFullDisplay()} · ${meal.dateTime.toLocalTime().toDisplay()}",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
         }
-        item { NutritionSummaryCard("이 끼니 영양 섭취량", state.total, ratio = state.macroRatio) }
+        item { NutritionSummaryCard("이 끼니 영양 섭취량", state.total, ratio = state.macroRatio, showEstimateNote = true) }
         item { Text("먹은 음식", style = MaterialTheme.typography.titleMedium) }
         items(state.items) { row ->
             val n = row.nutrition.rounded()
@@ -148,7 +152,7 @@ private fun MealDetailBody(state: MealDetailUiState, meal: Meal, modifier: Modif
                             "탄 ${formatGram(n.carbs)} · 단 ${formatGram(n.protein)} · 지 ${formatGram(n.fat)}",
                     )
                 },
-                trailingContent = { Text(formatKcal(n.kcal)) },
+                trailingContent = { Text(formatKcal(n.kcal), style = MaterialTheme.typography.titleSmall) },
             )
         }
     }
