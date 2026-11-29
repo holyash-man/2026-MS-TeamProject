@@ -1,5 +1,6 @@
 package kr.ac.dongguk.diet.data.sample
 
+import kr.ac.dongguk.diet.domain.calc.NutritionCalculator
 import kr.ac.dongguk.diet.domain.model.Food
 import kr.ac.dongguk.diet.domain.model.Meal
 import kr.ac.dongguk.diet.domain.model.MealItem
@@ -16,7 +17,7 @@ import kotlin.random.Random
  * - 기간: [now] 기준 오늘 포함 [days]일. [now] 이후(미래) 식사는 만들지 않는다.
  * - 조식 60% · 중식 매일 · 석식 85% · 간식 45% 확률
  * - 중식·석식은 백반(밥 + 국/찌개 + 메인 반찬 + 채소 반찬 + 김치) 65%, 일품요리 35%
- * - 섭취량은 1인분 참고량(없으면 [SERVING_OVERRIDES], 그래도 없으면 100)에 0.8/1.0/1.2배
+ * - 섭취량은 입력 화면 기본값과 같은 1인분 양([NutritionCalculator.defaultAmount])에 0.8/1.0/1.2배
  * - 같은 [seed] 면 항상 같은 결과 (테스트·시연 재현용)
  */
 class SampleMealGenerator(foods: List<Food>) {
@@ -62,7 +63,7 @@ class SampleMealGenerator(foods: List<Food>) {
     )
 
     private fun amountFor(food: Food, random: Random): Double {
-        val base = food.servingSize ?: SERVING_OVERRIDES[food.name] ?: 100.0
+        val base = NutritionCalculator.defaultAmount(food)
         val factor = pick(random, listOf(0.8, 1.0, 1.0, 1.2))
         return (base * factor).roundToInt().toDouble().coerceAtLeast(1.0)
     }
@@ -85,14 +86,6 @@ class SampleMealGenerator(foods: List<Food>) {
         private val LUNCH_WINDOW = TimeWindow(LocalTime.of(11, 40), LocalTime.of(13, 20))
         private val DINNER_WINDOW = TimeWindow(LocalTime.of(17, 50), LocalTime.of(19, 40))
         private val SNACK_WINDOW = TimeWindow(LocalTime.of(15, 0), LocalTime.of(16, 50))
-
-        /** 원본에 1인분 참고량이 없는 음식의 샘플용 섭취량. */
-        private val SERVING_OVERRIDES = mapOf(
-            "쌀밥" to 210.0, "비빔국수" to 400.0, "소고기장조림" to 50.0, "고등어조림" to 120.0,
-            "배추김치" to 40.0, "총각김치" to 40.0, "열무김치" to 40.0,
-            "햄치즈샌드위치" to 150.0, "인절미" to 100.0, "삶은달걀" to 50.0,
-            "아메리카노" to 355.0, "카페라떼" to 355.0, "과일주스" to 250.0,
-        )
 
         private val RICE = listOf("쌀밥", "쌀밥", "잡곡밥", "현미밥")
         private val SOUPS = listOf(

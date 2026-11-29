@@ -74,6 +74,14 @@ class NutritionCalculatorTest {
         assertEquals(136.4, NutritionCalculator.defaultAmount(served), eps)
     }
 
+    /** 원본에 1인분 값이 없는 쌀밥은 100g 대신 공깃밥 한 그릇(210g). 1인분 값이 있으면 그 값이 먼저다. */
+    @Test
+    fun defaultAmount_usesFallbackWhenNoServingSize() {
+        val rice = SIMPLE.copy(name = "쌀밥", servingSize = null)
+        assertEquals(210.0, NutritionCalculator.defaultAmount(rice), eps)
+        assertEquals(180.0, NutritionCalculator.defaultAmount(rice.copy(servingSize = 180.0)), eps)
+    }
+
     @Test
     fun realMfdsData_handCalculatedLunch() {
         // 실제 식약처 값으로 손계산한 점심: 쌀밥 210g + 김치찌개 300g + 배추김치 40g
