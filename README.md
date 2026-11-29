@@ -123,10 +123,10 @@
 ./gradlew connectedDebugAndroidTest      # 계측 테스트 (Compose UI · Room, 에뮬레이터 필요)
 ```
 
-### 로컬 단위 테스트 (89개)
+### 로컬 단위 테스트 (90개)
 | 영역 | 테스트 클래스 (개수) | 확인 내용 |
 |---|---|---|
-| **영양 계산** | NutritionCalculatorTest (10), NutritionFormatTest (3), NutritionTest (2) | 섭취량 환산, ml 음료, 잘못된 섭취량 거부, 끼니 합계, **실제 식약처 값 손계산 비교**, 반올림, 탄단지 비율 |
+| **영양 계산** | NutritionCalculatorTest (11), NutritionFormatTest (3), NutritionTest (2) | 섭취량 환산, 기본 섭취량(1인분), ml 음료, 잘못된 섭취량 거부, 끼니 합계, **실제 식약처 값 손계산 비교**, 반올림, 탄단지 비율 |
 | **분석·요약** | MealAnalyzerTest (6), MealTypeClassifierTest (4) | 날짜별 열량·끼니 수, 최근 30일 경계, 끼니 종류별 합계, 하루 평균, 시간대별 끼니 추천 |
 | 음식 데이터 | FoodCatalogParserTest (6), FoodSearchTest (7), LocalFoodRepositoryTest (3), FoodsAssetTest (4) | JSON 검증, 검색 순위, 캐시, **실제 foods.json 100종 품질** (열량 = 탄단지 환산 ±15%) |
 | 식사 저장 | MealMappersTest (4), RoomMealRepositoryTest (13) | 시각 변환, 저장·수정·삭제, 입력 검증, 사진 복사·교체·삭제, 일괄 저장 |

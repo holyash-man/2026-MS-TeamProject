@@ -36,6 +36,20 @@ object NutritionCalculator {
 
     fun forMeal(meal: Meal): Nutrition = forItems(meal.items)
 
-    /** 섭취량을 입력하지 않았을 때 쓸 기본값: 1인분 참고량, 없으면 100. */
-    fun defaultAmount(food: Food): Double = food.servingSize ?: 100.0
+    /**
+     * 섭취량을 입력하지 않았을 때 쓸 기본값: 1인분 참고량 → 없으면 [SERVING_FALLBACKS] → 그래도 없으면 100.
+     * 입력 화면 기본값과 샘플 데이터가 같은 규칙을 쓴다.
+     */
+    fun defaultAmount(food: Food): Double = food.servingSize ?: SERVING_FALLBACKS[food.name] ?: 100.0
+
+    /**
+     * 식약처 원본에 1인분 참고량이 없는 음식의 보통 1인분 양(단위는 음식의 g/ml).
+     * 예: 쌀밥은 원본에 1인분 값이 없어 100g 이 들어가던 것을 공깃밥 한 그릇(210g)으로 쓴다.
+     */
+    val SERVING_FALLBACKS: Map<String, Double> = mapOf(
+        "쌀밥" to 210.0, "비빔국수" to 400.0, "소고기장조림" to 50.0, "고등어조림" to 120.0,
+        "배추김치" to 40.0, "총각김치" to 40.0, "열무김치" to 40.0,
+        "햄치즈샌드위치" to 150.0, "인절미" to 100.0, "삶은달걀" to 50.0,
+        "아메리카노" to 355.0, "카페라떼" to 355.0, "과일주스" to 250.0,
+    )
 }
