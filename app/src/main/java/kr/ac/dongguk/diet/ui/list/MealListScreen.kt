@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -22,11 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -67,20 +61,6 @@ fun MealListContent(
     onMealClick: (Long) -> Unit,
     onLoadSample: () -> Unit,
 ) {
-    val listState = rememberLazyListState()
-    // 샘플 86끼는 한 끼씩 저장되며 목록이 계속 늘어난다. LazyColumn 은 처음 보이던 줄(가장 오래된 날)을
-    // 붙잡고 있어 불러오기가 끝나면 맨 아래에 가 있게 된다. 불러오기가 "끝나는 순간"에만 맨 위(오늘)로 올린다.
-    // 상세 화면에서 돌아올 때는 보던 위치를 그대로 둔다.
-    var wasLoadingSample by remember { mutableStateOf(false) }
-    LaunchedEffect(state.isLoadingSample) {
-        if (state.isLoadingSample) {
-            wasLoadingSample = true
-        } else if (wasLoadingSample) {
-            wasLoadingSample = false
-            listState.scrollToItem(0)
-        }
-    }
-
     Scaffold(topBar = { TopAppBar(title = { Text("식사 목록") }) }) { padding ->
         val body = Modifier.padding(padding).fillMaxSize()
         when {
@@ -92,20 +72,15 @@ fun MealListContent(
                 actionEnabled = !state.isLoadingSample,
                 onAction = onLoadSample,
             )
-            else -> MealList(state.days, onMealClick, listState, body)
+            else -> MealList(state.days, onMealClick, body)
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun MealList(
-    days: List<DaySection>,
-    onMealClick: (Long) -> Unit,
-    listState: LazyListState,
-    modifier: Modifier,
-) {
-    LazyColumn(modifier.testTag(MEAL_LIST_TAG), state = listState) {
+private fun MealList(days: List<DaySection>, onMealClick: (Long) -> Unit, modifier: Modifier) {
+    LazyColumn(modifier.testTag(MEAL_LIST_TAG)) {
         days.forEach { day ->
             stickyHeader(key = "day-${day.summary.date}") { DayHeader(day.summary) }
             items(day.meals, key = { it.meal.id }) { row ->
