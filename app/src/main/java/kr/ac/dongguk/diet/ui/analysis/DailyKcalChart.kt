@@ -30,7 +30,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kr.ac.dongguk.diet.domain.calc.DailySummary
+import kr.ac.dongguk.diet.domain.model.macroRatio
+import kr.ac.dongguk.diet.domain.model.rounded
+import kr.ac.dongguk.diet.ui.components.formatGram
 import kr.ac.dongguk.diet.ui.components.formatKcal
+import kr.ac.dongguk.diet.ui.components.formatPercent
 import kr.ac.dongguk.diet.ui.components.toDisplay
 import java.time.LocalDate
 
@@ -42,7 +46,7 @@ const val DAILY_KCAL_CHART_TAG = "daily_kcal_chart"
  * - 기록이 없는 날도 0으로 자리를 둬 날짜 간격이 그대로 보이게 한다.
  * - 계열이 하나라 범례 상자 없이 제목이 이름 역할을 하고, 색은 앱 기본색 하나만 쓴다.
  * - 막대는 위쪽 끝만 4dp 둥글게, 막대 사이 2dp 틈, 평균선은 점선(D15, dataviz 표시 규칙).
- * - 막대를 누르면 그날 날짜·열량을 그래프 위에 보여준다(터치 화면의 툴팁). 다시 누르면 닫힌다.
+ * - 막대를 누르면 그날 날짜·열량과 탄단지(하루 영양 균형)를 그래프 위에 보여준다(터치 화면의 툴팁). 다시 누르면 닫힌다.
  * - 날짜별 숫자 표는 목록 화면의 날짜 머리글(끼니 수·열량)이 대신한다.
  */
 @Composable
@@ -56,10 +60,8 @@ fun DailyKcalChart(
     val days = remember(from, to) {
         generateSequence(from) { it.plusDays(1) }.takeWhile { !it.isAfter(to) }.toList()
     }
-    val values = remember(days, daily) {
-        val byDate = daily.associateBy { it.date }
-        days.map { byDate[it]?.kcal ?: 0.0 }
-    }
+    val byDate = remember(daily) { daily.associateBy { it.date } }
+    val values = remember(days, byDate) { days.map { byDate[it]?.kcal ?: 0.0 } }
     val max = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
     var selected by remember(days) { mutableStateOf<Int?>(null) }
 
@@ -79,10 +81,22 @@ fun DailyKcalChart(
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            selected?.let { "${days[it].toDisplay()} · ${formatKcal(values[it])}" } ?: "막대를 누르면 그날 열량이 보여요",
+            selected?.let { "${days[it].toDisplay()} · ${formatKcal(values[it])}" } ?: "막대를 누르면 그날 열량과 영양 균형이 보여요",
             style = MaterialTheme.typography.bodyMedium,
             color = if (selected == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
+        // 과제 설명의 "하루 영양 균형": 고른 날의 탄수화물·단백질·지방 열량 비율과 g
+        selected?.let { byDate[days[it]] }?.let { day ->
+            val n = day.nutrition.rounded()
+            val r = day.nutrition.macroRatio()
+            Text(
+                "탄수화물 ${formatGram(n.carbs)} (${formatPercent(r.carbs)}) · " +
+                    "단백질 ${formatGram(n.protein)} (${formatPercent(r.protein)}) · " +
+                    "지방 ${formatGram(n.fat)} (${formatPercent(r.fat)})",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Spacer(Modifier.height(8.dp))
         Canvas(
             Modifier

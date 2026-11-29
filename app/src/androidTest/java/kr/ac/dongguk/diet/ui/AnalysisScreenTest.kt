@@ -68,7 +68,7 @@ class AnalysisScreenTest {
 
     /**
      * 기간 요약과 날짜별 그래프. 11/14~11/16(3일) 중 11/15 하루에만 465kcal를 먹었다면
-     * 총량 465kcal, 하루 평균은 기록 없는 날 포함 3일로 나눈 155kcal. 가운데 막대를 누르면 그날 열량이 보인다.
+     * 총량 465kcal, 하루 평균은 기록 없는 날 포함 3일로 나눈 155kcal. 가운데 막대를 누르면 그날 열량과 탄단지가 보인다.
      */
     @Test
     fun overviewAndDailyChart_showTotals_andTapShowsDay() {
@@ -93,5 +93,7 @@ class AnalysisScreenTest {
             click(Offset(width * 1.5f / 3, height - 1f)) // 3칸 중 가운데 칸의 바닥 쪽
         }
         composeRule.onNodeWithText("11월 15일 (일) · 465 kcal").assertIsDisplayed()
+        // 그날 영양 균형: 탄 85g×4=340, 단 14g×4=56, 지 6g×9=54 → 합 450kcal 중 76% · 12% · 12%
+        composeRule.onNodeWithText("탄수화물 85.0 g (76%) · 단백질 14.0 g (12%) · 지방 6.0 g (12%)").assertIsDisplayed()
     }
 }
