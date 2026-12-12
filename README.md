@@ -135,7 +135,7 @@
 | 화면 로직 | MealInputViewModelTest (7), MealListViewModelTest (4), MealDetailViewModelTest (3), AnalysisViewModelTest (4) | 미리보기, 저장·수정, 날짜별 목록, 상세 합계, 1달/1주 분석, 출처 |
 | 샘플 데이터 | SampleMealGeneratorTest (7), SampleDataSeederTest (2) | 재현성, 기간, 끼니 분류, 하루 평균 열량 |
 
-### 계측 테스트 (에뮬레이터)
+### 계측 테스트 (에뮬레이터 · 아래 Compose UI 테스트 8개 포함 모두 16개)
 | 테스트 | 확인 내용 |
 |---|---|
 | MealDaoTest (5) | 실제 SQLite에서 저장, 최신순 정렬, 수정, 끼니 삭제 시 음식 함께 삭제, 일괄 저장 |
